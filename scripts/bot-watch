@@ -1,0 +1,80 @@
+#!/bin/bash
+# bot-watch <script.py> [args...]
+#
+# Ad-hoc watchdog for running a Python file directly in a terminal
+# window (as opposed to a bot under ~/bots/<name>/ managed by
+# supervisor, which already auto-restarts via supervisord.conf).
+#
+# Behavior:
+#   - If the script dies from something OTHER than you stopping it
+#     (OOM kill, crash, uncaught exception, etc.) it's relaunched
+#     automatically after a short delay.
+#   - If YOU stop it - Ctrl+C in this terminal, or `kill <pid>` with
+#     plain SIGTERM - bot-watch exits and does NOT restart it.
+#
+# Usage:
+#   bot-watch mybot.py
+#   bot-watch mybot.py --some-arg value
+#
+# Exit code convention used to tell "you stopped it" apart from
+# "something killed it":
+#   130 = SIGINT  (Ctrl+C sent directly to the python process)
+#   143 = SIGTERM (a plain `kill <pid>`, no -9)
+#   137 = SIGKILL (OOM killer, `kill -9`, platform force-stop)
+#   anything else = the script crashed/exited on its own
+# Only 130 and 143 are treated as "manual stop". Everything else,
+# including SIGKILL, restarts - an OOM kill is exactly the case this
+# is meant to survive.
+#
+# Ctrl+C pressed in THIS terminal (not sent to a background pid) is
+# also caught directly below and always stops watching, even if the
+# child's exit code doesn't come back as 130 for some reason.
+
+set -u
+
+if [ -z "${1:-}" ]; then
+    echo "Usage: bot-watch <script.py> [args...]"
+    exit 1
+fi
+
+SCRIPT="$1"
+shift
+
+if [ ! -f "$SCRIPT" ]; then
+    echo "bot-watch: '$SCRIPT' not found"
+    exit 1
+fi
+
+STOPPED_BY_USER=0
+
+# Ctrl+C on bot-watch itself (e.g. if the child is momentarily between
+# restarts) should also stop watching, not just get ignored.
+trap 'STOPPED_BY_USER=1; echo; echo "[bot-watch] Ctrl+C - stopping (not restarting)."; exit 130' INT
+
+RESTART_DELAY=2
+
+while true; do
+    echo "[bot-watch] starting: python3.11 $SCRIPT $*"
+    python3.11 "$SCRIPT" "$@"
+    code=$?
+
+    if [ "$STOPPED_BY_USER" -eq 1 ]; then
+        break
+    fi
+
+    case "$code" in
+        130|143)
+            echo "[bot-watch] '$SCRIPT' stopped manually (exit $code). Not restarting."
+            break
+            ;;
+        0)
+            echo "[bot-watch] '$SCRIPT' exited cleanly (exit 0). Not restarting."
+            break
+            ;;
+        *)
+            echo "[bot-watch] '$SCRIPT' died (exit $code, e.g. killed/crashed)."
+            echo "[bot-watch] restarting in ${RESTART_DELAY}s... (Ctrl+C now to stop watching)"
+            sleep "$RESTART_DELAY"
+            ;;
+    esac
+done

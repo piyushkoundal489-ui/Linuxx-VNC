@@ -1,0 +1,16 @@
+[Configuration]
+MiscAlwaysShowTabs=FALSE
+MiscBell=FALSE
+MiscCursorBlinks=FALSE
+MiscCursorShape=TERMINAL_CURSOR_SHAPE_BLOCK
+MiscDefaultGeometry=100x30
+MiscInheritGeometry=FALSE
+MiscMouseAutohide=FALSE
+MiscMouseWheelZoom=TRUE
+MiscToolbarDefault=FALSE
+MiscConfirmClose=FALSE
+MiscHighlightUrls=TRUE
+MiscCopyOnSelect=FALSE
+MiscRewrapOnResize=TRUE
+ScrollingUnlimited=FALSE
+ScrollingLines=5000

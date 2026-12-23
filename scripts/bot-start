@@ -1,0 +1,18 @@
+#!/bin/bash
+# Usage: bot-start <bot_name>
+#   bot-start all        -> start every configured bot
+set -e
+
+if [ -z "$1" ]; then
+    echo "Usage: bot-start <bot_name>|all"
+    exit 1
+fi
+
+# Pick up any newly-added bot folders first
+generate-bots.sh
+
+if [ "$1" == "all" ]; then
+    supervisorctl start all
+else
+    supervisorctl start "bot_$1"
+fi

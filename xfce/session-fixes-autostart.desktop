@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Session Performance & Stability Fixes
+Comment=Disables screen blanking and clears stale browser lock files
+Exec=/usr/local/bin/session-fixes.sh
+Terminal=false
+Hidden=false
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

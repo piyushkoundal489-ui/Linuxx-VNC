@@ -1,0 +1,27 @@
+#!/bin/bash
+# Usage: bot-logs <bot_name> [lines]
+#   Tails the bot's stdout log. Add "err" as a second arg to tail stderr.
+#   Example: bot-logs mybot          (follow stdout)
+#            bot-logs mybot err      (follow stderr)
+
+if [ -z "$1" ]; then
+    echo "Usage: bot-logs <bot_name> [err]"
+    echo
+    echo "Available bot logs:"
+    ls -1 /var/log/bots/*.log 2>/dev/null | sed 's/.*\///; s/\.log$//'
+    exit 1
+fi
+
+BOT="$1"
+if [ "$2" == "err" ]; then
+    LOG="/var/log/bots/${BOT}.err.log"
+else
+    LOG="/var/log/bots/${BOT}.log"
+fi
+
+if [ ! -f "$LOG" ]; then
+    echo "No log file found at $LOG yet. Has the bot been started?"
+    exit 1
+fi
+
+tail -n 100 -f "$LOG"

@@ -1,0 +1,24 @@
+#!/bin/bash
+# TigerVNC xstartup - launches straight into an XFCE desktop.
+# No display manager / login screen is involved: entering the VNC
+# password in RealVNC Viewer drops you directly into XFCE.
+
+unset SESSION_MANAGER
+unset DBUS_SESSION_BUS_ADDRESS
+
+xrdb "$HOME/.Xresources" 2>/dev/null
+
+# Screen lock/screensaver behavior is pre-seeded via the shipped
+# xfce4-session.xml (LockCommand="") and by purging light-locker /
+# xscreensaver / xfce4-screensaver from the image entirely.
+
+# Desktop icons need Thunar's file manager service. xfdesktop checks for it
+# only once, when it starts, so Thunar must be running before XFCE.
+exec dbus-launch --exit-with-session sh -c '
+    thunar --daemon >>/tmp/thunar.log 2>&1 &
+    for i in $(seq 40); do
+        gdbus call -e -d org.freedesktop.DBus -o /org/freedesktop/DBus \
+            -m org.freedesktop.DBus.NameHasOwner org.xfce.FileManager | grep -q true && break
+        sleep 0.5
+    done
+    exec startxfce4'

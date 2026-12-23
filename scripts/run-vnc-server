@@ -1,0 +1,21 @@
+#!/bin/bash
+# run-vnc-server <args...>
+#
+# TigerVNC's packaging has shipped the standalone X server under two
+# different binary names depending on the Ubuntu/Debian release and
+# whether the "vnc*" compatibility alternatives got linked: "Xvnc" on
+# some, "Xtigervnc" on others. Resolve whichever actually exists at
+# runtime instead of hard-coding one and crash-looping when it's wrong.
+
+set -e
+
+if command -v Xvnc >/dev/null 2>&1; then
+    BIN="Xvnc"
+elif command -v Xtigervnc >/dev/null 2>&1; then
+    BIN="Xtigervnc"
+else
+    echo "FATAL: neither Xvnc nor Xtigervnc found on PATH. Is tigervnc-standalone-server installed?" >&2
+    exit 1
+fi
+
+exec "$BIN" "$@"

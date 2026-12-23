@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Set Default Wallpaper
+Comment=Applies the default desktop wallpaper on first login
+Exec=/usr/local/bin/set-default-wallpaper.sh
+Terminal=false
+Hidden=false
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

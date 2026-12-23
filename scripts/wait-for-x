@@ -1,0 +1,29 @@
+#!/bin/bash
+# wait-for-x <display> <command...>
+#
+# Blocks until the given X display's socket exists (i.e. Xvnc has
+# actually bound and is ready to accept connections) before exec'ing
+# the given command. Falls back to a bounded wait so a genuinely
+# broken Xvnc doesn't hang supervisor forever - it will still attempt
+# to start (and supervisor will retry per autorestart) rather than
+# guessing with a fixed sleep.
+
+set -e
+
+DISPLAY_NUM="${1#:}"
+shift
+
+SOCKET="/tmp/.X11-unix/X${DISPLAY_NUM}"
+MAX_WAIT=60   # 60 * 0.5s = 30s ceiling
+waited=0
+
+while [ ! -S "$SOCKET" ] && [ "$waited" -lt "$MAX_WAIT" ]; do
+    sleep 0.5
+    waited=$((waited + 1))
+done
+
+if [ ! -S "$SOCKET" ]; then
+    echo "wait-for-x: display socket $SOCKET never appeared after 30s, attempting startup anyway" >&2
+fi
+
+exec "$@"

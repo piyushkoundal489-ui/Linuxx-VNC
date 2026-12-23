@@ -1,0 +1,14 @@
+# Secrets
+.env
+bots/*/.env
+
+# Python
+__pycache__/
+*.pyc
+bots/*/venv/
+
+# Logs
+*.log
+
+# OS
+.DS_Store

@@ -1,0 +1,17 @@
+#!/bin/bash
+# Usage: bot-stop <bot_name>
+#   bot-stop all        -> stop every configured bot (VNC/XFCE unaffected)
+set -e
+
+if [ -z "$1" ]; then
+    echo "Usage: bot-stop <bot_name>|all"
+    exit 1
+fi
+
+if [ "$1" == "all" ]; then
+    for svc in $(supervisorctl status | awk '{print $1}' | grep '^bot_'); do
+        supervisorctl stop "$svc"
+    done
+else
+    supervisorctl stop "bot_$1"
+fi

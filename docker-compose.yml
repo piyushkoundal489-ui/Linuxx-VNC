@@ -1,0 +1,19 @@
+services:
+  vnc-bot-server:
+    build: .
+    container_name: vnc-bot-server
+    ports:
+      - "25901:25901"
+    environment:
+      # No fallback default on purpose - VNC_PASSWORD must come from
+      # your .env file (see .env.example) or the shell environment.
+      # start.sh refuses to start the container without it.
+      VNC_PASSWORD: "${VNC_PASSWORD:?Set VNC_PASSWORD in .env - see .env.example}"
+      VNC_RESOLUTION: "${VNC_RESOLUTION:-1920x1080}"
+      VNC_DEPTH: "${VNC_DEPTH:-24}"
+      VNC_PORT: "25901"
+    volumes:
+      # Persist bots across container rebuilds during local dev.
+      - ./bots:/root/bots
+    restart: unless-stopped
+    shm_size: "1gb"

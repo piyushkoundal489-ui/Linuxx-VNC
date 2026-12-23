@@ -1,0 +1,20 @@
+#!/bin/bash
+# Usage: bot-status               -> show status of all bots + VNC/XFCE
+#        bot-status <bot_name>    -> show status of one bot
+#        bot-status --resources   -> show CPU/RAM usage snapshot
+
+if [ "$1" == "--resources" ]; then
+    echo "== System resources =="
+    free -h
+    echo
+    echo "== Top processes =="
+    ps aux --sort=-%cpu | head -n 15
+    exit 0
+fi
+
+if [ -z "$1" ]; then
+    echo "== All services =="
+    supervisorctl status
+else
+    supervisorctl status "bot_$1"
+fi

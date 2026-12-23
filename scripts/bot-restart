@@ -1,0 +1,19 @@
+#!/bin/bash
+# Usage: bot-restart <bot_name>
+#   bot-restart all        -> restart every configured bot
+set -e
+
+if [ -z "$1" ]; then
+    echo "Usage: bot-restart <bot_name>|all"
+    exit 1
+fi
+
+generate-bots.sh
+
+if [ "$1" == "all" ]; then
+    for svc in $(supervisorctl status | awk '{print $1}' | grep '^bot_'); do
+        supervisorctl restart "$svc"
+    done
+else
+    supervisorctl restart "bot_$1"
+fi
